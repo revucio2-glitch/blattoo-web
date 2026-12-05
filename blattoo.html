@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#4f46e5"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><title>Blattoo</title></head><body style="margin:0;font:16px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;color:#4f46e5"><div id="m">Blattoo wird geladen ...</div><script>
 (async function(){
-var P=["1-v29-0.txt","2-v29-1.txt","3-v29-2.txt","4-v29-3.txt"];
+var P=["1-v30-0.txt","2-v30-1.txt","3-v30-2.txt","4-v30-3.txt"];
 try{
 var bufs=await Promise.all(P.map(function(p){return fetch(p).then(function(r){if(!r.ok)throw new Error(p);return r.arrayBuffer()})}));
 var n=0;bufs.forEach(function(b){n+=b.byteLength});
