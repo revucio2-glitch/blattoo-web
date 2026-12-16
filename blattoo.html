@@ -2,7 +2,7 @@
 (async function(){
 var P=["1-v39-0.txt","2-v39-1.txt","3-v39-2.txt","4-v39-3.txt","5-v39-4.txt"];
 try{
-var done=0;var bufs=await Promise.all(P.map(function(p){return fetch(p).then(function(r){if(!r.ok)throw new Error(p);return r.arrayBuffer()}).then(function(b){done++;var pc=Math.round(done/P.length*100);var bb=document.getElementById("b");if(bb)bb.style.width=pc+"%";var pp=document.getElementById("p");if(pp)pp.textContent=pc+" %";return b})}));
+var done=0;var bufs=await Promise.all(P.map(function(p){return fetch(p,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(p);return r.arrayBuffer()}).then(function(b){done++;var pc=Math.round(done/P.length*100);var bb=document.getElementById("b");if(bb)bb.style.width=pc+"%";var pp=document.getElementById("p");if(pp)pp.textContent=pc+" %";return b})}));
 var n=0;bufs.forEach(function(b){n+=b.byteLength});
 var all=new Uint8Array(n),o=0;bufs.forEach(function(b){all.set(new Uint8Array(b),o);o+=b.byteLength});
 var html=new TextDecoder("utf-8").decode(all);
