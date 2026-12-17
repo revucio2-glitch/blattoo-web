@@ -1,4 +1,4 @@
-/* Blattoo service worker v3.23 (Fixstand): network-first, offline fallback.
+/* Blattoo service worker v3.24: network-first, offline fallback.
    Only Blattoo's own caches (blattoo-pwa-*) are ever deleted.
    Foreign caches on the same origin stay untouched.
    The 12 MB HTML is cached as a fresh Response from its bytes:
@@ -15,9 +15,14 @@ function putBytes(cache, request, response){
 self.addEventListener("install", function(e){
   e.waitUntil(
     caches.open(C).then(function(c){
-      return fetch("blattoo.html", {cache: "reload"}).then(function(r){
-        if(r && r.status === 200) return putBytes(c, "blattoo.html", r);
-      }).catch(function(){});
+      var assets = ["blattoo.html", "manifest.webmanifest",
+                    "icon-192.png", "icon-512.png",
+                    "icon-maskable-512.png"];
+      return Promise.all(assets.map(function(a){
+        return fetch(a, {cache: "reload"}).then(function(r){
+          if(r && r.ok) return putBytes(c, a, r);
+        }).catch(function(){});
+      }));
     }).then(function(){ return self.skipWaiting(); })
   );
 });
@@ -34,7 +39,7 @@ self.addEventListener("fetch", function(e){
   if(url.origin !== location.origin) return;
   e.respondWith(
     fetch(e.request, {cache: "no-cache"}).then(function(n){
-      if(n && n.status === 200 && n.type === "basic"){
+      if(n && n.ok && n.type === "basic"){
         e.waitUntil(caches.open(C).then(function(c){
           return putBytes(c, e.request, n);
         }).catch(function(){}));
