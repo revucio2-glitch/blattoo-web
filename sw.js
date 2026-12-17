@@ -1,5 +1,5 @@
 /* Blattoo service worker: network-first, offline fallback */
-var C = "blattoo-pwa-v5";
+var C = "blattoo-pwa-v6";
 self.addEventListener("install", function(e){ self.skipWaiting(); });
 self.addEventListener("activate", function(e){
   e.waitUntil(caches.keys().then(function(keys){
