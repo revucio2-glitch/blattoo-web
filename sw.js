@@ -1,25 +1,54 @@
-/* Blattoo service worker: network-first, offline fallback */
-var C = "blattoo-pwa-v8";
-self.addEventListener("install", function(e){ self.skipWaiting(); });
+/* Blattoo service worker v3.23: network-first, offline fallback.
+   Only Blattoo's own caches (blattoo-pwa-*) are ever deleted.
+   Foreign caches on the same origin stay untouched.
+   The 12 MB HTML is cached as a fresh Response from its bytes:
+   Cache.put of the raw network response failed in Chromium. */
+var C = "blattoo-pwa-v9";
+function putBytes(cache, request, response){
+  return response.clone().arrayBuffer().then(function(buf){
+    return cache.put(request, new Response(buf, {
+      status: 200,
+      headers: {"Content-Type": response.headers.get("Content-Type") || "text/html"}
+    }));
+  });
+}
+self.addEventListener("install", function(e){
+  e.waitUntil(
+    caches.open(C).then(function(c){
+      return fetch("blattoo.html", {cache: "reload"}).then(function(r){
+        if(r && r.ok) return putBytes(c, "blattoo.html", r);
+      }).catch(function(){});
+    }).then(function(){ return self.skipWaiting(); })
+  );
+});
 self.addEventListener("activate", function(e){
   e.waitUntil(caches.keys().then(function(keys){
-    return Promise.all(keys.filter(function(k){return k!==C}).map(function(k){return caches.delete(k)}));
-  }).then(function(){return self.clients.claim()}));
+    return Promise.all(keys
+      .filter(function(k){ return /^blattoo-pwa-/.test(k) && k !== C; })
+      .map(function(k){ return caches.delete(k); }));
+  }).then(function(){ return self.clients.claim(); }));
 });
 self.addEventListener("fetch", function(e){
   if(e.request.method !== "GET") return;
   var url = new URL(e.request.url);
   if(url.origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request).then(function(n){
-      if(n.ok){
-        var cl = n.clone();
-        caches.open(C).then(function(c){ c.put(e.request, cl); });
+    fetch(e.request, {cache: "no-cache"}).then(function(n){
+      if(n && n.ok && n.type === "basic"){
+        e.waitUntil(caches.open(C).then(function(c){
+          return putBytes(c, e.request, n);
+        }).catch(function(){}));
       }
       return n;
     }).catch(function(){
-      return caches.match(e.request).then(function(r){
-        return r || (e.request.mode === "navigate" ? caches.match("blattoo.html") : Response.error());
+      return caches.match(e.request, {ignoreSearch: true}).then(function(r){
+        if(r) return r;
+        if(e.request.mode === "navigate"){
+          return caches.match("blattoo.html").then(function(h){
+            return h || Response.error();
+          });
+        }
+        return Response.error();
       });
     })
   );
