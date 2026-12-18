@@ -1,9 +1,9 @@
-/* Blattoo service worker v3.24: network-first, offline fallback.
+/* Blattoo service worker v3.28: network-first, offline fallback.
    Only Blattoo's own caches (blattoo-pwa-*) are ever deleted.
    Foreign caches on the same origin stay untouched.
    The 12 MB HTML is cached as a fresh Response from its bytes:
    Cache.put of the raw network response failed in Chromium. */
-var C = "blattoo-pwa-v11";
+var C = "blattoo-pwa-v15";
 function putBytes(cache, request, response){
   return response.clone().arrayBuffer().then(function(buf){
     return cache.put(request, new Response(buf, {
@@ -17,7 +17,7 @@ self.addEventListener("install", function(e){
     caches.open(C).then(function(c){
       var assets = ["blattoo.html", "manifest.webmanifest",
                     "icon-192.png", "icon-512.png",
-                    "icon-maskable-512.png"];
+                    "icon-maskable-512.png","blattoo-v328-0.txt","blattoo-v328-1.txt","blattoo-v328-2.txt","blattoo-v328-3.txt","blattoo-v328-4.txt"];
       return Promise.all(assets.map(function(a){
         return fetch(a, {cache: "reload"}).then(function(r){
           if(r && r.ok) return putBytes(c, a, r);
