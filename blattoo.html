@@ -1335,9 +1335,9 @@ else watchSheet();
     try{ return (navigator.languages&&navigator.languages[0]||navigator.language||'en').toLowerCase().slice(0,2); }catch(e){ return 'en'; }
   }
   var T={
-    de:{t:'Willkommen bei Blattoo!',l:['PDF \u00f6ffnen: unten auf \u201eDatei\u201c tippen, dann \u201e\u00d6ffnen\u201c.','Werkzeuge: unten Text, Markieren oder Zeichnen w\u00e4hlen, dann auf die Seite tippen.','Men\u00fc: der runde Button unten rechts \u00f6ffnet alle Funktionen.'],b:'Los geht\u2019s!'},
-    en:{t:'Welcome to Blattoo!',l:['Open a PDF: tap \u201cFile\u201d below, then \u201cOpen\u201d.','Tools: choose Text, Highlight or Draw below, then tap the page.','Menu: the round button at the bottom right opens everything.'],b:'Get started'},
-    ar:{t:'\u0645\u0631\u062d\u0628\u064b\u0627 \u0628\u0643 \u0641\u064a Blattoo!',l:['\u0627\u0641\u062a\u062d PDF: \u0627\u0636\u063a\u0637 \u00ab\u0645\u0644\u0641\u00bb \u0628\u0627\u0644\u0623\u0633\u0641\u0644 \u062b\u0645 \u00ab\u0641\u062a\u062d\u00bb.','\u0627\u0644\u0623\u062f\u0648\u0627\u062a: \u0627\u062e\u062a\u0631 \u0646\u0635\u0627\u064b \u0623\u0648 \u062a\u0645\u064a\u064a\u0632\u0627\u064b \u0623\u0648 \u0631\u0633\u0645\u0627\u064b \u0628\u0627\u0644\u0623\u0633\u0641\u0644 \u062b\u0645 \u0627\u0636\u063a\u0637 \u0639\u0644\u0649 \u0627\u0644\u0635\u0641\u062d\u0629.','\u0627\u0644\u0642\u0627\u0626\u0645\u0629: \u0627\u0644\u0632\u0631 \u0627\u0644\u062f\u0627\u0626\u0631\u064a \u0623\u0633\u0641\u0644 \u0627\u0644\u064a\u0645\u064a\u0646 \u064a\u0641\u062a\u062d \u0643\u0644 \u0627\u0644\u0648\u0638\u0627\u0626\u0641.'],b:'\u0647\u064a\u0651\u0627 \u0628\u0646\u0627'}
+    de:{t:'Willkommen bei Blattoo!',l:['PDF oder Bild \u00f6ffnen: oben auf \u201e\u00d6ffnen\u201c tippen.','Bearbeiten: \u201eInhalt \u00e4ndern\u201c, \u201eMarkieren\u201c oder \u201eUnterschreiben\u201c w\u00e4hlen.','Alle Extras: \u201eMehr\u201c, \u201eExport\u201c und \u201eSpeichern\u201c sind direkt erreichbar.'],b:'Los geht\u2019s!'},
+    en:{t:'Welcome to Blattoo!',l:['Open a PDF or image: tap \u201cOpen\u201d at the top.','Edit: choose \u201cEdit content\u201d, \u201cHighlight\u201d or \u201cSign\u201d.','All extras: \u201cMore\u201d, \u201cExport\u201d and \u201cSave\u201d are directly available.'],b:'Get started'},
+    ar:{t:'\u0645\u0631\u062d\u0628\u064b\u0627 \u0628\u0643 \u0641\u064a Blattoo!',l:['\u0644\u0641\u062a\u062d PDF \u0623\u0648 \u0635\u0648\u0631\u0629: \u0627\u0636\u063a\u0637 \u0639\u0644\u0649 \u00ab\u0641\u062a\u062d\u00bb \u0641\u064a \u0627\u0644\u0623\u0639\u0644\u0649.','\u0627\u0644\u062a\u0639\u062f\u064a\u0644: \u0627\u062e\u062a\u0631 \u00ab\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u062d\u062a\u0648\u0649\u00bb \u0623\u0648 \u00ab\u062a\u0645\u064a\u064a\u0632\u00bb \u0623\u0648 \u00ab\u062a\u0648\u0642\u064a\u0639\u00bb.','\u0643\u0644 \u0627\u0644\u0623\u062f\u0648\u0627\u062a: \u00ab\u0627\u0644\u0645\u0632\u064a\u062f\u00bb \u0648\u00ab\u062a\u0635\u062f\u064a\u0631\u00bb \u0648\u00ab\u062d\u0641\u0638\u00bb \u0645\u062a\u0627\u062d\u0629 \u0645\u0628\u0627\u0634\u0631\u0629.'],b:'\u0627\u0628\u062f\u0623'}
   };
   var L=T[curLang()]||T.en;
   function show(){
@@ -2590,6 +2590,17 @@ setTimeout(function(){
  }).catch(function(){});
 },1800);
 
+var aug319T=null;
+new MutationObserver(function(ms){
+ for(var i=0;i<ms.length;i++){
+  for(var j=0;j<ms[i].addedNodes.length;j++){
+   var n=ms[i].addedNodes[j];
+   if(n.nodeType===1&&(n.classList&&(n.classList.contains("dlg")||n.classList.contains("dlgc"))||n.querySelector&&n.querySelector(".dlgc .menu"))){
+    clearTimeout(aug319T);aug319T=setTimeout(augmentActions,5);return;
+   }
+  }
+ }
+}).observe(document.body,{childList:true,subtree:true});
 function tick(){
  augmentActions();mountRedo();updatePageBtn();labelIcons();dedupeRecent();
  var h=window.__hist?window.__hist():0;
@@ -2816,31 +2827,37 @@ function clickTool(name){
  return false;
 }
 function toolIndex(){
- var q=window.__quality319Api||{};
+ var q=window.__quality319Api||{},q2=window.__quality320Api||{};
+ function mk(de,en,ar,fn){return{label:T(de,en,ar),kw:(de+" "+en+" "+ar).toLowerCase(),fn:fn}}
  return [
-  {label:T("Werkzeug: Auswählen","Tool: Select","أداة: تحديد"),fn:function(){clickTool("select")}},
-  {label:T("Werkzeug: Text","Tool: Text","أداة: نص"),fn:function(){clickTool("text")}},
-  {label:T("Werkzeug: Markieren","Tool: Highlight","أداة: تمييز"),fn:function(){clickTool("hl")}},
-  {label:T("Werkzeug: Zeichnen","Tool: Draw","أداة: رسم"),fn:function(){clickTool("draw")}},
-  {label:T("Werkzeug: Rahmen","Tool: Frame","أداة: إطار"),fn:function(){clickTool("rect")}},
-  {label:T("Werkzeug: Abdecken","Tool: Cover","أداة: تغطية"),fn:function(){clickTool("white")}},
-  {label:T("Werkzeug: Inhalt ändern","Tool: Edit content","أداة: تعديل المحتوى"),fn:function(){clickTool("edit")}},
-  {label:T("Stempel","Stamp","ختم"),fn:stampDialog},
-  {label:T("Seitenzahlen","Page numbers","أرقام الصفحات"),fn:addPageNumbers},
-  {label:T("Wasserzeichen","Watermark","علامة مائية"),fn:watermarkDialog},
-  {label:T("Unterstreichen","Underline","تسطير"),fn:function(){addLine("underline")}},
-  {label:T("Durchstreichen","Strikethrough","شطب"),fn:function(){addLine("strike")}},
-  {label:T("Drucken","Print","طباعة"),fn:function(){q.print&&q.print()}},
-  {label:T("Text exportieren","Export text","تصدير النص"),fn:function(){q.exportText&&q.exportText()}},
-  {label:T("Seite als Bild speichern","Save page as image","حفظ الصفحة كصورة"),fn:function(){q.exportPageImage&&q.exportPageImage()}},
-  {label:T("Hilfe und Datenschutz","Help and privacy","المساعدة والخصوصية"),fn:function(){q.help&&q.help()}},
-  {label:T("Aktionen öffnen","Open actions","فتح الإجراءات"),fn:function(){window.__more315&&window.__more315()}},
-  {label:T("Echt schwärzen","Real redaction","حجب حقيقي"),fn:function(){window.__redact315&&window.__redact315()}},
-  {label:T("Formular ausfüllen","Fill form","ملء نموذج"),fn:function(){window.__form315&&window.__form315()}},
-  {label:T("Seiten-Manager","Page manager","مدير الصفحات"),fn:function(){window.__pages315&&window.__pages315()}},
-  {label:T("Notizen","Notes","ملاحظات"),fn:function(){window.__notes315&&window.__notes315()}},
-  {label:T("OCR: durchsuchbare PDF","OCR: searchable PDF","OCR: PDF قابل للبحث"),fn:function(){window.__ocrPdf315&&window.__ocrPdf315()}},
-  {label:T("Metadaten entfernen","Remove metadata","إزالة البيانات الوصفية"),fn:function(){window.__meta315&&window.__meta315()}}
+  mk("Werkzeug: Auswählen","Tool: Select","أداة: تحديد",function(){clickTool("select")}),
+  mk("Werkzeug: Inhalt ändern","Tool: Edit content","أداة: تعديل المحتوى",function(){clickTool("edit")}),
+  mk("Werkzeug: Markieren","Tool: Highlight","أداة: تمييز",function(){clickTool("hl")}),
+  mk("Werkzeug: Text","Tool: Text","أداة: نص",function(){clickTool("text")}),
+  mk("Werkzeug: Zeichnen","Tool: Draw","أداة: رسم",function(){clickTool("draw")}),
+  mk("Werkzeug: Rahmen","Tool: Frame","أداة: إطار",function(){clickTool("rect")}),
+  mk("Unterschreiben","Sign","توقيع",function(){var b=document.querySelector("#sig");if(b)b.click()}),
+  mk("Speichern","Save","حفظ",function(){var b=document.querySelector("#save");if(b)b.click()}),
+  mk("Teilen","Share","مشاركة",function(){window.__sharePdf323&&window.__sharePdf323()}),
+  mk("Stempel","Stamp","ختم",stampDialog),
+  mk("Seitenzahlen","Page numbers","أرقام الصفحات",addPageNumbers),
+  mk("Wasserzeichen","Watermark","علامة مائية",watermarkDialog),
+  mk("Unterstreichen","Underline","تسطير",function(){q2.underline?q2.underline():addLine("underline")}),
+  mk("Durchstreichen","Strikethrough","شطب",function(){q2.strike?q2.strike():addLine("strike")}),
+  mk("Formular ausfüllen","Fill form","ملء نموذج",function(){window.__form315&&window.__form315()}),
+  mk("Seiten-Manager","Page manager","إدارة الصفحات",function(){window.__pages315&&window.__pages315()}),
+  mk("Notizen","Notes","ملاحظات",function(){window.__notes315&&window.__notes315()}),
+  mk("OCR: durchsuchbare PDF","OCR: searchable PDF","OCR: PDF قابل للبحث",function(){window.__ocrPdf315&&window.__ocrPdf315()}),
+  mk("Scannen","Scan document","مسح مستند",function(){window.__openScan&&window.__openScan()}),
+  mk("Suche","Search","بحث",function(){var b=document.querySelector("#srch");if(b)b.click()}),
+  mk("Aufteilen","Split","تقسيم",function(){window.__split&&window.__split()}),
+  mk("Komprimieren","Compress","ضغط",function(){window.__compress&&window.__compress()}),
+  mk("Metadaten entfernen","Remove metadata","إزالة البيانات الوصفية",function(){window.__meta315&&window.__meta315()}),
+  mk("Drucken","Print","طباعة",function(){q.print&&q.print()}),
+  mk("Text exportieren","Export text","تصدير النص",function(){q.exportText&&q.exportText()}),
+  mk("Seite als Bild speichern","Save page as image","حفظ الصفحة كصورة",function(){q.exportPageImage&&q.exportPageImage()}),
+  mk("Einstellungen: Sprache und Design","Settings: language and theme","الإعدادات: اللغة والمظهر",function(){var b=document.querySelector("#langb");if(b)b.click()}),
+  mk("Hilfe und Datenschutz","Help and privacy","المساعدة والخصوصية",function(){q.help&&q.help()})
  ];
 }
 function toolSearch(){
@@ -2852,7 +2869,7 @@ function toolSearch(){
  function render(){
   list.innerHTML="";
   var q=input.value.trim().toLowerCase();
-  var hits=toolIndex().filter(function(item){return !q||item.label.toLowerCase().indexOf(q)>=0});
+  var hits=toolIndex().filter(function(item){return !q||(item.kw||item.label.toLowerCase()).indexOf(q)>=0});
   if(!hits.length){note(list,T("Kein Werkzeug gefunden.","No tool found.","لم يتم العثور على أداة."));return}
   hits.slice(0,12).forEach(function(item){
    var b=button(list,item.label,function(){d.ov.remove();item.fn()});
@@ -5839,15 +5856,15 @@ st.textContent=[
 "#core328 .zoom{display:flex;align-items:center;gap:4px;flex:0 0 auto}",
 "#core328 .zoom button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--bd);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}",
 "#c328zl{font-size:14px;color:var(--mut);min-width:44px;text-align:center}",
-"main{padding-top:118px!important}",
-"#thumbs{top:118px!important}",
+"main{padding-top:118px}",
+"#thumbs{top:118px}",
 "#toast{z-index:60!important}",
 "@media(max-width:760px){",
 " #core328 .desk{display:none!important}",
 " #core328 .logo{font-size:26px}",
 " #core328 .r1{padding:10px 12px}",
 " #c328open{flex:1}",
-" main{padding-top:112px!important;padding-bottom:205px!important}",
+" main{padding-top:112px;padding-bottom:205px}",
 " #bot328{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);color:var(--ink);border-top:1px solid var(--bd);font-family:system-ui,sans-serif;padding:10px 12px calc(8px + env(safe-area-inset-bottom))}",
 " #bot328 .saveRow{display:flex;gap:10px;margin-bottom:8px}",
 " #bot328 .saveRow .c328btn{flex:1;min-height:58px;font-size:19px;border-radius:14px}",
@@ -6081,7 +6098,7 @@ st.textContent=[
 "#sigm{z-index:520!important}",
 "#core328 .zoom button{width:36px!important;height:36px!important;min-height:36px!important;padding:0!important}",
 "#core328 .r1{flex-wrap:wrap}",
-"@media(max-width:1099px){#core328 .desk{display:none!important}#bot328{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);color:var(--ink);border-top:1px solid var(--bd);font-family:system-ui,sans-serif;padding:10px 12px calc(8px + env(safe-area-inset-bottom))}#bot328 .saveRow{display:flex;gap:10px;margin-bottom:8px}#bot328 .saveRow .c328btn{flex:1;min-height:58px;font-size:19px;border-radius:14px}#bot328 .nav{display:flex}#bot328 .nav .navbtn{flex:1 1 0;min-width:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:var(--ink);border-radius:14px;padding:8px 2px 6px;font-size:14px;font-weight:600;min-height:70px}main{padding-bottom:205px!important}}",
+"@media(max-width:1099px){#core328 .desk{display:none!important}#bot328{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);color:var(--ink);border-top:1px solid var(--bd);font-family:system-ui,sans-serif;padding:10px 12px calc(8px + env(safe-area-inset-bottom))}#bot328 .saveRow{display:flex;gap:10px;margin-bottom:8px}#bot328 .saveRow .c328btn{flex:1;min-height:58px;font-size:19px;border-radius:14px}#bot328 .nav{display:flex}#bot328 .nav .navbtn{flex:1 1 0;min-width:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:var(--ink);border-radius:14px;padding:8px 2px 6px;font-size:14px;font-weight:600;min-height:70px}main{padding-bottom:205px}}",
 "@media(max-width:760px){#core328 .r1{gap:8px;padding:10px 10px}#core328 .r2{gap:6px;padding:6px 10px 10px}#core328 .logo{font-size:24px}#c328name{font-size:15px}#c328page{font-size:14px}#core328 .zoom button{width:36px;height:36px}#c328zl{min-width:38px;font-size:13px}#c329set{padding:10px 12px}}"
 ].join("\n");
 document.head.appendChild(st);
