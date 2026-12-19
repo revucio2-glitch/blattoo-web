@@ -3,7 +3,7 @@
    Foreign caches on the same origin stay untouched.
    The 12 MB HTML is cached as a fresh Response from its bytes:
    Cache.put of the raw network response failed in Chromium. */
-var C = "blattoo-pwa-v17";
+var C = "blattoo-pwa-v18";
 function putBytes(cache, request, response){
   return response.clone().arrayBuffer().then(function(buf){
     return cache.put(request, new Response(buf, {
